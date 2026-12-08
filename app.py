@@ -1,23 +1,15 @@
 import pandas as pd
-import numpy as np
 import streamlit as st
 
 st.title("Buyer Segments Dashboard")
 
-# Generate sample data to avoid file missing errors
-np.random.seed(42)
-total_clients = 100
-data = pd.DataFrame({
-    'Cluster': np.random.choice([0, 1, 2, 3], size=total_clients),
-    'client_type_Company': np.random.choice([0, 1], size=total_clients, p=[0.3, 0.7]),
-    'client_type_Individual': np.random.choice([0, 1], size=total_clients, p=[0.7, 0.3]),
-    'acquisition_purpose_Home': np.random.choice([0, 1], size=total_clients, p=[0.6, 0.4]),
-    'acquisition_purpose_Investment': np.random.choice([0, 1], size=total_clients, p=[0.4, 0.6])
-})
+# Read the uploaded Excel file
+data = pd.read_excel("final_buyer_segments.xls")
 
 st.header("Buyer Segmentation Overview")
 
 # Display total clients
+total_clients = len(data)
 st.metric("Total Client Base", total_clients)
 
 # Show cluster distribution
