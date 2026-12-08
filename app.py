@@ -3,7 +3,7 @@ import streamlit as st
 
 st.title("Buyer Segments Dashboard")
 
-# Read the uploaded Excel file
+# Read the uploaded Csv file
 data = pd.read_csv("final_buyer_segmentation.csv")
 
 st.header("Buyer Segmentation Overview")
