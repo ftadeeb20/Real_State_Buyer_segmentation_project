@@ -13,7 +13,7 @@ total_clients = len(data)
 st.metric("Total Client Base", total_clients)
 
 # Show cluster distribution
-cluster_counts = data["Cluster"].value_counts().sort_index()
+Cluster_counts = data["Cluster"].value_counts().sort_index()
 st.subheader("Client Distribution Across Clusters")
 st.bar_chart(cluster_counts)
 
@@ -25,5 +25,5 @@ encoded_cols = [
     "acquisition_purpose_Home",
     "acquisition_purpose_Investment",
 ]
-cluster_profile = data.groupby("Cluster")[encoded_cols].mean()
+Cluster_profile = data.groupby("Cluster")[encoded_cols].mean()
 st.dataframe(cluster_profile)
