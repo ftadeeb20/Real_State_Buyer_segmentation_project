@@ -38,5 +38,9 @@ encoded_cols = [
     "acquisition_purpose_Investment",
 ]
 available_cols = [col for col in encoded_cols if col in data.columns]
-Cluster_profile = data.groupby("Cluster")[available_cols].mean()
+
+for col in available_cols:
+    data[col] = pd.to_numeric(data[col], errors="coerce")
+
+Cluster_profile = data.groupby("Cluster")[available_cols].mean(numeric_only=True)
 st.dataframe(Cluster_profile)
