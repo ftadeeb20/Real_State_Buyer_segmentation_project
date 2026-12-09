@@ -56,13 +56,15 @@ st.bar_chart(purpose_df)
 st.subheader("Geographic Buyer Analysis")
 country_cols = [col for col in df.columns if col.startswith("country_")]
 if country_cols:
-  country_counts = df[country_cols].sum()
-  country_counts.index = [c.replace("country_", "") for c in country_counts.index]
-  st.bar_chart(country_counts)
+    for col in country_cols:
+        df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    country_counts = df[country_cols].sum()
+    country_counts.index = [c.replace("country_", "") for c in country_counts.index]
+    st.bar_chart(country_counts)
 else:
-  st.write("Country data not available.")
+    st.write("Country data not available.")
+
 st.subheader("Segment Insights Panel")
 numeric_cols = df.select_dtypes(include=["number"]).columns
 cluster_summary = df.groupby("Cluster")[numeric_cols].mean()
-st.dataframe(cluster_summary)
-
+st.dataframe(cluster_summary, use_container_width=True)
