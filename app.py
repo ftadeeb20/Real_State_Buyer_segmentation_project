@@ -33,7 +33,9 @@ encoded_cols = [
     "acquisition_purpose_Home",
     "acquisition_purpose_Investment",
 ]
-cluster_profile = df.groupby("Cluster")[encoded_cols].mean()
+for col in encoded_cols:
+    df[col] = pd.to_numeric(df[col], errors="coerce")
+cluster_profile = df.groupby("Cluster")[encoded_cols].mean(numeric_only=True)
 st.dataframe(cluster_profile)
 client_type = st.sidebar.multiselect(
     "Select Client Type (1 = Company, 0 = Individual)", options=df["client_type_Company"].unique()
