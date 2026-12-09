@@ -5,6 +5,14 @@ st.title("Buyer Segments Dashboard")
 
 # Load the exported data
 df = pd.read_csv("final_buyer_segmentation.csv")
+df.columns = [str(c).strip().strip('"') for c in df.columns]
+
+if len(df.columns) == 1 and "," in df.columns[0]:
+    cols = [h.strip().strip('"') for h in df.columns[0].split(",")]
+    data_rows = [[x.strip().strip('"') for x in r.split(",")] for r in df.iloc[:, 0].astype(str)]
+    df = pd.DataFrame(data_rows, columns=cols)
+
+df["Cluster"] = pd.to_numeric(df["Cluster"], errors="coerce")
 
 st.header("Buyer Segmentation Overview")
 
