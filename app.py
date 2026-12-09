@@ -3,31 +3,19 @@ import streamlit as st
 
 st.title("Buyer Segments Dashboard")
 
-# Read the uploaded CSV file
-data = pd.read_csv("final_buyer_segmentation.csv")
-data.columns = data.columns.str.strip()
-
-if len(data.columns) == 1 and "," in data.columns[0]:
-    headers = [h.strip().strip('"') for h in data.columns[0].split(",")]
-    rows = [
-        [c.strip().strip('"') for c in r.split(",")]
-        for r in data.iloc[:, 0].astype(str)
-    ]
-    data = pd.DataFrame(rows, columns=headers)
-
-if "Cluster" in data.columns:
-    data["Cluster"] = pd.to_numeric(data["Cluster"], errors="coerce")
+# Load the exported data
+df = pd.read_csv(r'C:\Users\USER\final_buyer_segments.csv')
 
 st.header("Buyer Segmentation Overview")
 
 # Display total clients
-total_clients = len(data)
+total_clients = len(df)
 st.metric("Total Client Base", total_clients)
 
 # Show cluster distribution
-Cluster_counts = data["Cluster"].value_counts().sort_index()
+cluster_counts = df["Cluster"].value_counts().sort_index()
 st.subheader("Client Distribution Across Clusters")
-st.bar_chart(Cluster_counts)
+st.bar_chart(cluster_counts)
 
 # Display segment profiles
 st.subheader("Segment Characteristics")
@@ -37,10 +25,34 @@ encoded_cols = [
     "acquisition_purpose_Home",
     "acquisition_purpose_Investment",
 ]
-available_cols = [col for col in encoded_cols if col in data.columns]
+cluster_profile = df.groupby("Cluster")[encoded_cols].mean()
+st.dataframe(cluster_profile)
+client_type = st.sidebar.multiselect(
+    "Select Client Type (1 = Company, 0 = Individual)", options=df["client_type_Company"].unique()
+)
+if client_type:
+    df = df[df["client_type_Company"].isin(client_type)]
 
-for col in available_cols:
-    data[col] = pd.to_numeric(data[col], errors="coerce")
+purpose = st.sidebar.multiselect(
+    "Select Acquisition Purpose (1 = Home, 0 = Other)", options=df["acquisition_purpose_Home"].unique()
+)
+if purpose:
+    df = df[df["acquisition_purpose_Home"].isin(purpose)]
+st.subheader("Investor Behavior by Cluster")
+purpose_df = df.groupby("Cluster")[
+    ["acquisition_purpose_Home", "acquisition_purpose_Investment"]
+].mean()
+st.bar_chart(purpose_df)
+st.subheader("Geographic Buyer Analysis")
+country_cols = [col for col in df.columns if col.startswith("country_")]
+if country_cols:
+  country_counts = df[country_cols].sum()
+  country_counts.index = [c.replace("country_", "") for c in country_counts.index]
+  st.bar_chart(country_counts)
+else:
+  st.write("Country data not available.")
+st.subheader("Segment Insights Panel")
+numeric_cols = df.select_dtypes(include=["number"]).columns
+cluster_summary = df.groupby("Cluster")[numeric_cols].mean()
+st.dataframe(cluster_summary)
 
-Cluster_profile = data.groupby("Cluster")[available_cols].mean(numeric_only=True)
-st.dataframe(Cluster_profile)
