@@ -4,7 +4,7 @@ import streamlit as st
 st.title("Buyer Segments Dashboard")
 
 # Load the exported data
-df = pd.read_csv(r'C:\Users\USER\final_buyer_segments.csv')
+df = pd.read_csv("final_buyer_segmentation.csv")
 
 st.header("Buyer Segmentation Overview")
 
